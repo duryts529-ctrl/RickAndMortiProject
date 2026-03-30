@@ -1,0 +1,41 @@
+services:
+    database:
+        image: postgres:15
+        environment:
+            POSTGRES_DB: rick_morty_db
+            POSTGRES_USER: user
+            POSTGRES_PASSWORD: password
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        ports:
+            - "5432:5432"
+
+    mailer:
+        image: axllent/mailpit
+        ports:
+            - "1025:1025"
+            - "8025:8025"
+
+    php:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        volumes:
+            - ./:/var/www/html
+        expose:
+            - "9000"
+        environment:
+            DATABASE_URL: "postgresql://user:password@database:5432/rick_morty_db?serverVersion=15"
+        depends_on:
+            - database
+    nginx:
+            image: nginx:alpine
+            ports:
+                - "8080:80"
+            volumes:
+                - ./:/var/www/html
+                - ./docker/nginx:/etc/nginx/conf.d:ro
+            depends_on:
+                - php
+volumes:
+    pgdata:

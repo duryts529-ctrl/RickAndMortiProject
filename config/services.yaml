@@ -1,0 +1,20 @@
+# config/services.yaml
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Tests/'
+
+
+    App\Service\SentimentService:
+        arguments:
+            $strategy: '%env(SENTIMENT_STRATEGY)%'
